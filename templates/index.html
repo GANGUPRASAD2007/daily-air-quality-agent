@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Air Quality Action Agent — IBM watsonx.ai</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+
+  <!-- ===== PARTICLE CANVAS (atmosphere) ===== -->
+  <canvas id="particle-canvas"></canvas>
+
+  <!-- ===== FLOATING ORBS (decorative depth layers) ===== -->
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <!-- ===== HEADER ===== -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-brand">
+        <div class="brand-logo">
+          <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <circle cx="20" cy="20" r="18" stroke="url(#lg1)" stroke-width="2"/>
+            <circle cx="20" cy="20" r="10" stroke="url(#lg1)" stroke-width="1.5" opacity=".6"/>
+            <circle cx="20" cy="20" r="4" fill="url(#lg1)"/>
+            <path d="M6 26 Q20 6 34 26" stroke="url(#lg1)" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+            <defs>
+              <linearGradient id="lg1" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#60a5fa"/>
+                <stop offset="100%" stop-color="#a78bfa"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">Daily Air Quality Action Agent</span>
+          <span class="brand-sub">IBM watsonx.ai &middot; Granite Models &middot; Multi-Agent RAG</span>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="live-dot"></div>
+        <span id="header-status" class="header-status">Ready</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== DISCLAIMER TICKER ===== -->
+  <div class="ticker-wrap" role="alert" aria-label="Disclaimer">
+    <div class="ticker-track">
+      <span class="ticker-item">⚠️ Informational guidance only — NOT medical advice. Consult a qualified healthcare professional for personal health decisions.</span>
+      <span class="ticker-sep">◆</span>
+      <span class="ticker-item">This tool analyses public AQI data using IBM Granite AI models and a RAG knowledge base over WHO / EPA air quality guidelines.</span>
+      <span class="ticker-sep">◆</span>
+      <span class="ticker-item">⚠️ Informational guidance only — NOT medical advice. Consult a qualified healthcare professional for personal health decisions.</span>
+      <span class="ticker-sep">◆</span>
+      <span class="ticker-item">This tool analyses public AQI data using IBM Granite AI models and a RAG knowledge base over WHO / EPA air quality guidelines.</span>
+    </div>
+  </div>
+
+  <main class="app-main">
+
+    <!-- ===== HERO SECTION ===== -->
+    <section class="hero-section">
+      <div class="hero-text">
+        <h1 class="hero-title">Know Your Air.<br><span class="hero-accent">Act with Confidence.</span></h1>
+        <p class="hero-desc">Powered by four specialised AI agents — AQI Analysis, Forecast Timing, Personalised Health Guidance, and Community Action — all grounded in real air-quality science.</p>
+      </div>
+      <div class="hero-visual">
+        <div class="globe-wrap">
+          <canvas id="aqi-gauge-canvas" width="220" height="220"></canvas>
+          <div class="globe-center">
+            <div id="globe-aqi" class="globe-aqi">—</div>
+            <div id="globe-label" class="globe-label">AQI</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== INPUT PANEL (3D card) ===== -->
+    <section class="card-3d input-card" aria-labelledby="input-heading">
+      <div class="card-glow"></div>
+      <div class="card-inner">
+        <div class="card-header">
+          <div class="card-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2m-3.3-7.7-1.4 1.4M6.7 17.3l-1.4 1.4m0-12.7 1.4 1.4m10.6 10.6 1.4 1.4"/>
+            </svg>
+          </div>
+          <h2 id="input-heading" class="card-title">Configure Your Analysis</h2>
+        </div>
+
+        <!-- City pills -->
+        <div class="city-pills-wrap">
+          <label class="field-label">Quick Select City</label>
+          <div id="city-pills" class="city-pills"></div>
+          <select id="city-select" class="sr-only" aria-label="Select city">
+            <option value="">— select —</option>
+          </select>
+        </div>
+
+        <div class="form-grid">
+          <div class="field-group">
+            <label class="field-label" for="location-input">
+              <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0a5.5 5.5 0 0 0-5.5 5.5c0 4.125 5.5 10.5 5.5 10.5s5.5-6.375 5.5-10.5A5.5 5.5 0 0 0 8 0zm0 7.5a2 2 0 1 1 0-4 2 2 0 0 1 0 4z"/></svg>
+              Location / City
+            </label>
+            <input type="text" id="location-input" class="field-input" placeholder="e.g. Delhi, New York, Beijing…" />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="aqi-input">
+              <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zm.75 3.75v3.5h2.5a.75.75 0 0 1 0 1.5h-3.25a.75.75 0 0 1-.75-.75v-4.25a.75.75 0 0 1 1.5 0z"/></svg>
+              AQI Value <span class="label-hint">(0–500)</span>
+            </label>
+            <input type="number" id="aqi-input" class="field-input" min="0" max="500" placeholder="Auto from city data" />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="pm25-input">
+              <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8zm9 1V5H7v4H5l3 3 3-3H9z"/></svg>
+              PM2.5 (µg/m³)
+            </label>
+            <input type="number" id="pm25-input" class="field-input" min="0" step="0.1" placeholder="Auto from city data" />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="forecast-days">
+              <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M11 1a1 1 0 0 1 1 1v1h1a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h1V2a1 1 0 0 1 2 0v1h6V2a1 1 0 0 1 1-1zM3 7v7h10V7H3z"/></svg>
+              Forecast Window
+            </label>
+            <select id="forecast-days" class="field-input">
+              <option value="1">1 day</option>
+              <option value="2">2 days</option>
+              <option value="3" selected>3 days</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Profile row -->
+        <div class="profile-row">
+          <div class="profile-block">
+            <label class="field-label">Age Group</label>
+            <div class="toggle-group" id="age-toggle" role="group" aria-label="Age group">
+              <button class="toggle-btn active" data-val="adult">Adult</button>
+              <button class="toggle-btn" data-val="child">Child</button>
+              <button class="toggle-btn" data-val="elderly">Elderly 65+</button>
+            </div>
+            <select id="age-group" class="sr-only" aria-label="Age group">
+              <option value="adult" selected>Adult</option>
+              <option value="child">Child</option>
+              <option value="elderly">Elderly</option>
+            </select>
+          </div>
+
+          <div class="profile-block">
+            <label class="field-label">Health Sensitivity</label>
+            <div class="toggle-group" id="health-toggle" role="group" aria-label="Health sensitivity">
+              <button class="toggle-btn active" data-val="none">Healthy</button>
+              <button class="toggle-btn" data-val="asthma">Asthma</button>
+              <button class="toggle-btn" data-val="copd">COPD</button>
+              <button class="toggle-btn" data-val="cardiovascular">Heart</button>
+              <button class="toggle-btn" data-val="pregnant">Pregnant</button>
+            </div>
+            <select id="health-sensitivity" class="sr-only" aria-label="Health sensitivity">
+              <option value="none" selected>None</option>
+              <option value="asthma">Asthma</option>
+              <option value="copd">COPD</option>
+              <option value="cardiovascular">Cardiovascular</option>
+              <option value="pregnant">Pregnant</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-group" style="margin-top:16px">
+          <label class="field-label" for="activity-plan">
+            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0zm1 4.5v3.793l2.146 2.147a.5.5 0 0 1-.708.707l-2.5-2.5A.5.5 0 0 1 7.5 8.5V4.5a.5.5 0 0 1 1 0z"/></svg>
+            Today's Planned Activity
+          </label>
+          <input type="text" id="activity-plan" class="field-input"
+                 placeholder="e.g. morning jog, school drop-off, office commute, cycling…"
+                 value="Morning commute and outdoor exercise" />
+        </div>
+
+        <button id="analyze-btn" class="btn-analyse" aria-describedby="analyze-hint">
+          <span class="btn-bg"></span>
+          <span class="btn-content">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+            </svg>
+            <span id="btn-label">Analyse Air Quality</span>
+            <span id="btn-spinner" class="spinner hidden" aria-hidden="true"></span>
+          </span>
+        </button>
+        <p id="analyze-hint" class="form-hint">
+          Select a city or enter custom values · Works offline · Connects to IBM watsonx.ai Granite when credentials are configured
+        </p>
+      </div>
+    </section>
+
+    <!-- ===== AQI STATUS (revealed after analysis) ===== -->
+    <section id="aqi-status-section" class="hidden" aria-live="polite">
+
+      <!-- Stat cards row -->
+      <div class="stat-cards-row">
+        <div class="stat-card stat-card--aqi">
+          <div class="stat-card-icon">🌍</div>
+          <div class="stat-card-body">
+            <div class="stat-label">Location</div>
+            <div id="stat-location" class="stat-value">—</div>
+          </div>
+        </div>
+        <div class="stat-card stat-card--pm25">
+          <div class="stat-card-icon">💨</div>
+          <div class="stat-card-body">
+            <div class="stat-label">PM2.5</div>
+            <div id="stat-pm25" class="stat-value">— µg/m³</div>
+          </div>
+        </div>
+        <div class="stat-card stat-card--pm10">
+          <div class="stat-card-icon">🌫️</div>
+          <div class="stat-card-body">
+            <div class="stat-label">PM10</div>
+            <div id="stat-pm10" class="stat-value">— µg/m³</div>
+          </div>
+        </div>
+        <div class="stat-card stat-card--risk">
+          <div class="stat-card-icon">📊</div>
+          <div class="stat-card-body">
+            <div class="stat-label">Forecast Risk</div>
+            <div id="stat-forecast-risk" class="stat-value">—</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hidden elements kept for JS compatibility -->
+      <div class="aqi-hero" style="display:none">
+        <div class="aqi-badge-wrap"><div id="aqi-badge" class="aqi-badge">—</div><div id="aqi-label" class="aqi-label">—</div></div>
+      </div>
+
+      <!-- Forecast 3D cards -->
+      <div class="section-label">📅 Multi-Day Forecast</div>
+      <div id="forecast-bar" class="forecast-3d-row" role="list" aria-label="AQI forecast"></div>
+
+      <!-- Java alert tags -->
+      <div id="java-alerts-section" class="alerts-glass hidden">
+        <div class="alerts-glass-header">
+          <span class="alerts-glass-icon">⚡</span>
+          <span>Alert Tags <span class="alerts-sub">Java Evaluator Service</span></span>
+          <span id="java-priority" class="priority-badge"></span>
+        </div>
+        <div id="java-tags" class="tag-list"></div>
+      </div>
+    </section>
+
+    <!-- ===== AGENT RESULTS (4 flip cards) ===== -->
+    <section id="agents-section" class="hidden agents-section" aria-labelledby="agents-heading">
+      <div class="section-label" id="agents-heading">🧠 Multi-Agent AI Analysis</div>
+
+      <!-- Tab bar -->
+      <div class="tab-bar" role="tablist" aria-label="Agent results">
+        <button class="tab-btn active" role="tab" aria-selected="true"  data-tab="tab-aqi"       id="btn-tab-aqi">
+          <span class="tab-icon">🔬</span> AQI &amp; RAG
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab-forecast"  id="btn-tab-forecast">
+          <span class="tab-icon">🌤️</span> Forecast
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab-health"    id="btn-tab-health">
+          <span class="tab-icon">🏃</span> Health Actions
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab-community" id="btn-tab-community">
+          <span class="tab-icon">🌱</span> Community
+        </button>
+      </div>
+
+      <div class="agent-panels">
+        <!-- Tab: AQI Data Agent -->
+        <div id="tab-aqi" class="tab-panel agent-glass active" role="tabpanel" aria-labelledby="btn-tab-aqi">
+          <div class="agent-header">
+            <span class="agent-num">01</span>
+            <div>
+              <div class="agent-title">AQI Data &amp; RAG Insights</div>
+              <div class="agent-sub">Retrieval-augmented · WHO/EPA guidelines</div>
+            </div>
+            <span class="rag-badge">RAG-grounded</span>
+          </div>
+          <div id="aqi-agent-content" class="agent-body">Analysis will appear here after you click Analyse.</div>
+        </div>
+
+        <!-- Tab: Forecast Agent -->
+        <div id="tab-forecast" class="tab-panel agent-glass hidden" role="tabpanel" aria-labelledby="btn-tab-forecast">
+          <div class="agent-header">
+            <span class="agent-num">02</span>
+            <div>
+              <div class="agent-title">Forecast Outlook &amp; Timing</div>
+              <div class="agent-sub">Best windows for outdoor activity</div>
+            </div>
+          </div>
+          <div id="forecast-agent-content" class="agent-body">—</div>
+        </div>
+
+        <!-- Tab: Health Agent -->
+        <div id="tab-health" class="tab-panel agent-glass hidden" role="tabpanel" aria-labelledby="btn-tab-health">
+          <div class="agent-header">
+            <span class="agent-num">03</span>
+            <div>
+              <div class="agent-title">Personalised Health Actions</div>
+              <div class="agent-sub">Based on your profile &amp; current AQI</div>
+            </div>
+          </div>
+          <div id="health-agent-content" class="agent-body">—</div>
+          <div class="disclaimer-inline">
+            ⚠️ <strong>Reminder:</strong> This is informational guidance only and is NOT a substitute for professional medical advice.
+          </div>
+        </div>
+
+        <!-- Tab: Community Agent -->
+        <div id="tab-community" class="tab-panel agent-glass hidden" role="tabpanel" aria-labelledby="btn-tab-community">
+          <div class="agent-header">
+            <span class="agent-num">04</span>
+            <div>
+              <div class="agent-title">Community &amp; Policy Actions</div>
+              <div class="agent-sub">Neighbourhood, civic, and collective steps</div>
+            </div>
+          </div>
+          <div id="community-agent-content" class="agent-body">—</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== ERROR ALERT ===== -->
+    <div id="error-alert" class="error-alert hidden" role="alert"></div>
+
+  </main>
+
+  <footer class="app-footer">
+    <div class="footer-inner">
+      <span class="footer-brand">Daily Air Quality Action Agent · IBM watsonx.ai Granite · Problem Statement #15</span>
+      <span id="generated-at" class="footer-ts"></span>
+    </div>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

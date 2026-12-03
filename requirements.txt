@@ -1,0 +1,15 @@
+Flask>=3.0
+python-dotenv>=1.0
+requests>=2.32
+Werkzeug>=3.0
+
+# RAG: lightweight TF-IDF fallback (always available, no GPU needed)
+scikit-learn>=1.3
+numpy>=1.24
+
+# Optional richer embeddings — uncomment for dense vector retrieval
+# sentence-transformers>=2.6
+# faiss-cpu>=1.7
+
+# IBM watsonx SDK — uncomment once you have credentials
+# ibm-watsonx-ai>=1.0
