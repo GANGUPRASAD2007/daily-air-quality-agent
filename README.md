@@ -1,6 +1,14 @@
 # Daily Air Quality Action Agent
 
-> **Problem Statement #15** — A multi-agent AI system powered by **IBM watsonx.ai (Granite models)**, a RAG knowledge base over air-quality guidelines, a Python/Flask backend, a Java companion microservice, and a responsive HTML/JS frontend.
+[![GitHub](https://img.shields.io/badge/GitHub-GANGUPRASAD2007-181717?logo=github&logoColor=white)](https://github.com/GANGUPRASAD2007/daily-air-quality-agent)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://python.org)
+[![IBM watsonx.ai](https://img.shields.io/badge/IBM-watsonx.ai%20Granite-052FAD?logo=ibm&logoColor=white)](https://www.ibm.com/watsonx)
+
+> **Problem Statement #15** — A multi-agent AI system powered by **IBM watsonx.ai (Granite models)**, a RAG knowledge base over air-quality guidelines, a Python/Flask backend, a Java companion microservice, and a 3D glassmorphism HTML/JS frontend.
+
+**🔗 Repository:** https://github.com/GANGUPRASAD2007/daily-air-quality-agent
+**👤 Author:** [@GANGUPRASAD2007](https://github.com/GANGUPRASAD2007)
 
 ---
 
